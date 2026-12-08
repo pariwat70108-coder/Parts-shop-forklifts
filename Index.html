@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parts Shop Battery Capacity Forklift System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --primary: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand p { font-size: 12px; color: #cbd5e1; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .clock-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 6px 14px;
+      text-align: right;
+    }
+    .clock-date { font-size: 11px; color: #cbd5e1; }
+    .clock-time { font-size: 16px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+    .container { max-width: 1380px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    .tabs-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+      overflow-x: auto;
+    }
+    .forklift-tabs { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+    .tab-btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
+
+    .export-group { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; margin-left: auto; flex-shrink: 0; }
+    .btn-import {
+      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--primary);
+      background: rgba(56, 189, 248, 0.16); color: var(--primary);
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .btn-import:hover { background: var(--primary); color: #0b1120; }
+    .btn-excel {
+      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--green);
+      background: rgba(52, 211, 153, 0.16); color: var(--green);
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .btn-excel:hover { background: var(--green); color: #052e16; }
+    .btn-excel-all {
+      padding: 6px 10px; border-radius: 7px; border: none;
+      background: var(--green); color: #052e16;
+      font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .btn-excel-all:hover { opacity: 0.92; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    }
+    .kpi-lbl { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+    .form-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .section-title {
+      font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .shift-hint {
+      font-size: 11px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd; padding: 4px 10px; border-radius: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+
+    .form-actions { margin-top: 14px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-clear {
+      padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .btn-submit {
+      padding: 10px 22px; border-radius: 9px; border: none;
+      background: var(--primary); color: #0b1120; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-submit:hover { opacity: 0.92; }
+
+    /* History Filter Bar */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .filter-bar .field label { font-size: 11px; color: #cbd5e1; }
+    .filter-bar .field input, .filter-bar .field select { padding: 7px 10px; font-size: 12px; }
+    .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-quick {
+      padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 11px; cursor: pointer;
+    }
+    .btn-quick:hover { border-color: var(--primary); color: var(--primary); }
+
+    .table-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; max-height: 460px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1180px; }
+    thead th {
+      position: sticky; top: 0; background: #1e293b; color: #e2e8f0;
+      padding: 9px 8px; border: 1px solid var(--border); text-align: center; font-weight: 600; z-index: 2;
+    }
+    tbody td {
+      padding: 8px; border: 1px solid var(--border); text-align: center; color: #f1f5f9;
+    }
+    tbody tr:nth-child(even) { background: rgba(30, 41, 59, 0.45); }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+
+    .badge-shift {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block;
+    }
+    .shift-day { background: rgba(251, 191, 36, 0.18); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .shift-night { background: rgba(56, 189, 248, 0.18); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.45); }
+    .shift-white { background: rgba(248, 250, 252, 0.16); color: #ffffff; border: 1px solid rgba(248, 250, 252, 0.55); }
+    .shift-yellow { background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); }
+
+    .bat-ok { color: var(--green); font-weight: 700; }
+    .bat-warn { color: var(--amber); font-weight: 700; }
+    .bat-low { color: var(--red); font-weight: 700; }
+
+    .btn-del {
+      background: rgba(248, 113, 113, 0.15); border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fca5a5; padding: 3px 8px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .btn-del:hover { background: var(--red); color: #0b1120; }
+
+    @media (max-width: 600px) {
+      header { padding: 12px 14px; }
+      .brand h1 { font-size: 15px; }
+      .container { padding: 12px; gap: 12px; }
+      .btn-submit, .btn-clear { width: 100%; }
+      .export-group { width: 100%; }
+      .export-group button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🔋</div>
+    <div>
+      <h1>Parts Shop Battery Capacity Forklift</h1>
+      <p>รถโฟล์คลิฟท์ No.271–No.274  White/Yellow Shift</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="clock-box">
+      <div class="clock-date" id="liveDate">-</div>
+      <div class="clock-time" id="liveTime">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs-bar">
+    <div class="forklift-tabs" id="forkliftTabs">
+      <button class="tab-btn active" onclick="selectForklift('No.271', this)">🚜 Forklift No.271</button>
+      <button class="tab-btn" onclick="selectForklift('No.272', this)">🚜 Forklift No.272</button>
+      <button class="tab-btn" onclick="selectForklift('No.273', this)">🚜 Forklift No.273</button>
+      <button class="tab-btn" onclick="selectForklift('No.274', this)">🚜 Forklift No.274</button>
+      <button class="tab-btn" onclick="selectForklift('ALL', this)">📚 ดูย้อนหลังรวมทุกคัน</button>
+    </div>
+    <div class="export-group">
+      <input type="file" id="importExcelFile" accept=".xlsx,.xls" style="display:none" onchange="importFromExcel(event)" />
+      <button class="btn-import" onclick="document.getElementById('importExcelFile').click()">📥 นำเข้าไฟล์ Excel ย้อนหลัง</button>
+      <button class="btn-excel" onclick="exportFilteredExcel()">📄 ส่งออก Excel (ตามที่กรอง)</button>
+      <button class="btn-excel-all" onclick="exportAllExcel()">📊 ส่งออก Excel ทั้งหมด (4 ชีต)</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-lbl">Forklift</div>
+      <div class="kpi-val" style="color: var(--primary);" id="kpiTruck">No.271</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">รายการที่พบ (ตามตัวกรอง)</div>
+      <div class="kpi-val" id="kpiCount">0 รายการ</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">แบตเตอรี่คงเหลือล่าสุด</div>
+      <div class="kpi-val" style="color: var(--green);" id="kpiLastBat">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">แบตเตอรี่คงเหลือเฉลี่ย</div>
+      <div class="kpi-val" style="color: var(--amber);" id="kpiAvgBat">-</div>
+    </div>
+  </div>
+
+  <div class="form-card" id="entryFormCard">
+    <div class="section-title">
+      <span>📝 บันทึกข้อมูลการใช้งานและการชาร์จแบตเตอรี่ (<span id="formTruckTitle">Forklift No.271</span>)</span>
+      <span class="shift-hint" id="shiftSlotBadge">กะ Day: 7:30-11:30 | พักชาร์จ 11:30-12:30 | บ่าย 12:30-16:30 | OT 16:30-</span>
+    </div>
+
+    <form id="batteryForm" onsubmit="addRecord(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpDate">Date</label>
+          <input type="date" id="inpDate" required />
+        </div>
+        <div class="field">
+          <label for="inpTeamShift">White / Yellow Shift</label>
+          <select id="inpTeamShift">
+            <option value="White Shift">White Shift</option>
+            <option value="Yellow Shift">Yellow Shift</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpShift">Shift (Day / Night)</label>
+          <select id="inpShift" onchange="updateShiftSlots()">
+            <option value="Day">Day</option>
+            <option value="Night">Night</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpStart1">Start Battery (%)</label>
+          <input type="number" id="inpStart1" min="0" max="100" step="1" placeholder="เช่น 100" required />
+        </div>
+        <div class="field">
+          <label for="inpUsage1">Usage Time</label>
+          <input type="text" id="inpUsage1" value="7:30-11:30" />
+        </div>
+        <div class="field">
+          <label for="inpBatAfter1">Battery Remaining (%) (พักเบรค)</label>
+          <input type="number" id="inpBatAfter1" min="0" max="100" step="1" placeholder="เช่น 90" />
+        </div>
+        <div class="field">
+          <label for="inpCharge1">Charging Time ช่วงพัก</label>
+          <input type="text" id="inpCharge1" value="11:30-12:30" />
+        </div>
+        <div class="field">
+          <label for="inpStart2">Start Battery (%) </label>
+          <input type="number" id="inpStart2" min="0" max="100" step="1" placeholder="เช่น 85" />
+        </div>
+        <div class="field">
+          <label for="inpUsage2">Usage Time ช่วงที่ 2</label>
+          <input type="text" id="inpUsage2" value="12:30-16:30" />
+        </div>
+        <div class="field">
+          <label for="inpOt">OT.Hour</label>
+          <input type="text" id="inpOt" placeholder="เช่น 16:30-18:30 หรือ -" />
+        </div>
+        <div class="field">
+          <label for="inpRemain">Battery Remaining %</label>
+          <input type="number" id="inpRemain" min="0" max="100" step="1" placeholder="เช่น 45" required />
+        </div>
+        <div class="field">
+          <label for="inpCharge2">Charging Time (ชาร์จหลังเลิกงาน)</label>
+          <input type="text" id="inpCharge2" placeholder="เช่น 17:00-19:00" />
+        </div>
+        <div class="field">
+          <label for="inpDriver">Driver (ชื่อพนักงานขับรถ)</label>
+          <input type="text" id="inpDriver" placeholder="ระบุชื่อพนักงาน" required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-clear" onclick="resetForm()">ล้างค่าฟอร์ม</button>
+        <button type="submit" class="btn-submit">✅ บันทึกข้อมูล</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ตารางประวัติย้อนหลัง + ตัวกรองค้นหาย้อนหลัง -->
+  <div class="table-card">
+    <div class="section-title">
+      <span>🔍 ค้นหาและดูข้อมูลย้อนหลัง — <span id="tableTruckTitle">Forklift No.271</span></span>
+      <div class="filter-btns">
+        <button type="button" class="btn-quick" onclick="quickFilter('TODAY')">วันนี้</button>
+        <button type="button" class="btn-quick" onclick="quickFilter('7DAYS')">7 วันย้อนหลัง</button>
+        <button type="button" class="btn-quick" onclick="quickFilter('30DAYS')">30 วันย้อนหลัง</button>
+        <button type="button" class="btn-quick" onclick="quickFilter('ALL')">ทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="field">
+        <label for="fltFromDate">ตั้งแต่วันที่ (Start Date)</label>
+        <input type="date" id="fltFromDate" onchange="renderTable()" />
+      </div>
+      <div class="field">
+        <label for="fltToDate">ถึงวันที่ (End Date)</label>
+        <input type="date" id="fltToDate" onchange="renderTable()" />
+      </div>
+      <div class="field">
+        <label for="fltTeamShift">White / Yellow Shift</label>
+        <select id="fltTeamShift" onchange="renderTable()">
+          <option value="ALL">ทั้งหมด (White & Yellow)</option>
+          <option value="White Shift">White Shift</option>
+          <option value="Yellow Shift">Yellow Shift</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fltShift">Day / Night</label>
+        <select id="fltShift" onchange="renderTable()">
+          <option value="ALL">ทั้งหมด (Day & Night)</option>
+          <option value="Day">Day</option>
+          <option value="Night">Night</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fltDriver">ค้นหาชื่อ Driver</label>
+        <input type="text" id="fltDriver" placeholder="พิมพ์ชื่อพนักงาน..." oninput="renderTable()" />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Forklift</th>
+            <th>Date</th>
+            <th>White / Yellow Shift</th>
+            <th>Shift<br><small>(Day / Night)</small></th>
+            <th>Start Battery (%)<br><small>ช่วงที่ 1</small></th>
+            <th>Usage Time<br><small>ช่วงที่ 1</small></th>
+            <th>แบตคงเหลือหลัง<br><small>07:30-11:30 (%)</small></th>
+            <th>Charging Time<br><small>ช่วงพัก</small></th>
+            <th>Start Battery (%)<br><small>ช่วงที่ 2</small></th>
+            <th>Usage Time<br><small>ช่วงที่ 2</small></th>
+            <th>OT.Hour</th>
+            <th>Battery Remaining % (เลิกงาน)</th>
+            <th>Charging Time<br><small>หลังเลิกงาน</small></th>
+            <th>Driver</th>
+            <th>เวลาที่บันทึก</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="recordTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "forklift_battery_records_v4";
+const FORKLIFTS = ["No.271", "No.272", "No.273", "No.274"];
+let currentForklift = "No.271";
+
+let recordsByTruck = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+  "No.271": [],
+  "No.272": [],
+  "No.273": [],
+  "No.274": []
+};
+
+function saveStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recordsByTruck));
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const days = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+  const pad = n => String(n).padStart(2, "0");
+  document.getElementById("liveDate").innerText = `วัน${days[now.getDay()]}ที่ ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear() + 543}`;
+  document.getElementById("liveTime").innerText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} น.`;
+}
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
+
+function formatISO(d) {
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function setDefaultDate() {
+  document.getElementById("inpDate").value = formatISO(new Date());
+}
+setDefaultDate();
+
+function quickFilter(mode) {
+  const now = new Date();
+  const fromEl = document.getElementById("fltFromDate");
+  const toEl = document.getElementById("fltToDate");
+
+  if (mode === "ALL") {
+    fromEl.value = "";
+    toEl.value = "";
+  } else if (mode === "TODAY") {
+    const today = formatISO(now);
+    fromEl.value = today;
+    toEl.value = today;
+  } else if (mode === "7DAYS") {
+    const past = new Date(now);
+    past.setDate(now.getDate() - 7);
+    fromEl.value = formatISO(past);
+    toEl.value = formatISO(now);
+  } else if (mode === "30DAYS") {
+    const past = new Date(now);
+    past.setDate(now.getDate() - 30);
+    fromEl.value = formatISO(past);
+    toEl.value = formatISO(now);
+  }
+  renderTable();
+}
+
+function updateShiftSlots() {
+  const shift = document.getElementById("inpShift").value;
+  if (shift === "Day") {
+    document.getElementById("inpUsage1").value = "7:30-11:30";
+    document.getElementById("inpCharge1").value = "11:30-12:30";
+    document.getElementById("inpUsage2").value = "12:30-16:30";
+    document.getElementById("inpOt").placeholder = "เช่น 16:30-18:30";
+    document.getElementById("shiftSlotBadge").innerText = "กะ Day: 7:30-11:30 | พักชาร์จ 11:30-12:30 | บ่าย 12:30-16:30 | OT 16:30-";
+  } else {
+    document.getElementById("inpUsage1").value = "19:30-23:30";
+    document.getElementById("inpCharge1").value = "23:30-00:30";
+    document.getElementById("inpUsage2").value = "00:30-04:30";
+    document.getElementById("inpOt").placeholder = "เช่น 04:30-06:30";
+    document.getElementById("shiftSlotBadge").innerText = "กะ Night: 19:30-23:30 | พักชาร์จ 23:30-00:30 | ดึก 00:30-04:30 | OT 04:30-";
+  }
+}
+
+function selectForklift(truckNo, btnEl) {
+  currentForklift = truckNo;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+
+  const isAll = truckNo === "ALL";
+  document.getElementById("entryFormCard").style.display = isAll ? "none" : "block";
+  document.getElementById("kpiTruck").innerText = isAll ? "ทุกคัน (271-274)" : truckNo;
+  document.getElementById("formTruckTitle").innerText = `Forklift ${truckNo}`;
+  document.getElementById("tableTruckTitle").innerText = isAll ? "รวมทุกคัน (No.271 - No.274)" : `Forklift ${truckNo}`;
+  renderTable();
+}
+
+function addRecord(e) {
+  e.preventDefault();
+  if (currentForklift === "ALL") return;
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const recordedAt = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear() + 543} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const rec = {
+    id: Date.now(),
+    truckNo: currentForklift,
+    date: document.getElementById("inpDate").value,
+    teamShift: document.getElementById("inpTeamShift").value,
+    shift: document.getElementById("inpShift").value,
+    start1: Number(document.getElementById("inpStart1").value),
+    usage1: document.getElementById("inpUsage1").value.trim() || "-",
+    batAfter1: document.getElementById("inpBatAfter1").value !== "" ? Number(document.getElementById("inpBatAfter1").value) : "",
+    charge1: document.getElementById("inpCharge1").value.trim() || "-",
+    start2: document.getElementById("inpStart2").value !== "" ? Number(document.getElementById("inpStart2").value) : "",
+    usage2: document.getElementById("inpUsage2").value.trim() || "-",
+    otHour: document.getElementById("inpOt").value.trim() || "-",
+    remain: Number(document.getElementById("inpRemain").value),
+    charge2: document.getElementById("inpCharge2").value.trim() || "-",
+    driver: document.getElementById("inpDriver").value.trim(),
+    recordedAt
+  };
+
+  recordsByTruck[currentForklift].unshift(rec);
+  saveStorage();
+  renderTable();
+
+  document.getElementById("inpStart1").value = "";
+  document.getElementById("inpBatAfter1").value = "";
+  document.getElementById("inpStart2").value = "";
+  document.getElementById("inpOt").value = "";
+  document.getElementById("inpRemain").value = "";
+  document.getElementById("inpCharge2").value = "";
+}
+
+function deleteRecord(truckNo, id) {
+  if (!confirm("ต้องการลบรายการนี้ใช่หรือไม่?")) return;
+  recordsByTruck[truckNo] = recordsByTruck[truckNo].filter(r => r.id !== id);
+  saveStorage();
+  renderTable();
+}
+
+function resetForm() {
+  document.getElementById("batteryForm").reset();
+  setDefaultDate();
+  updateShiftSlots();
+}
+
+function getBatClass(val) {
+  if (val >= 50) return "bat-ok";
+  if (val >= 25) return "bat-warn";
+  return "bat-low";
+}
+
+function getTeamBadgeClass(teamShift) {
+  return teamShift === "Yellow Shift" ? "shift-yellow" : "shift-white";
+}
+
+function getDayNightBadgeClass(shift) {
+  return shift === "Night" ? "shift-night" : "shift-day";
+}
+
+function getFilteredRecords() {
+  let raw = [];
+  if (currentForklift === "ALL") {
+    FORKLIFTS.forEach(t => {
+      (recordsByTruck[t] || []).forEach(r => raw.push({ ...r, truckNo: t }));
+    });
+    raw.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
+  } else {
+    raw = (recordsByTruck[currentForklift] || []).map(r => ({ ...r, truckNo: currentForklift }));
+  }
+
+  const fromDate = document.getElementById("fltFromDate").value;
+  const toDate = document.getElementById("fltToDate").value;
+  const teamShift = document.getElementById("fltTeamShift").value;
+  const shift = document.getElementById("fltShift").value;
+  const driverQ = document.getElementById("fltDriver").value.trim().toLowerCase();
+
+  return raw.filter(r => {
+    if (fromDate && r.date < fromDate) return false;
+    if (toDate && r.date > toDate) return false;
+    if (teamShift !== "ALL" && (r.teamShift || "White Shift") !== teamShift) return false;
+    if (shift !== "ALL" && r.shift !== shift) return false;
+    if (driverQ && !(r.driver || "").toLowerCase().includes(driverQ)) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  const list = getFilteredRecords();
+  const tbody = document.getElementById("recordTableBody");
+
+  document.getElementById("kpiCount").innerText = `${list.length} รายการ`;
+  if (list.length > 0) {
+    document.getElementById("kpiLastBat").innerText = `${list[0].remain}%`;
+    const avg = list.reduce((sum, x) => sum + Number(x.remain || 0), 0) / list.length;
+    document.getElementById("kpiAvgBat").innerText = `${avg.toFixed(1)}%`;
+  } else {
+    document.getElementById("kpiLastBat").innerText = "-";
+    document.getElementById("kpiAvgBat").innerText = "-";
+  }
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="16" style="padding:22px; color:var(--muted);">ไม่พบข้อมูลย้อนหลังตามเงื่อนไขที่เลือก</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td style="font-weight:700; color:var(--primary);">${r.truckNo}</td>
+      <td>${r.date}</td>
+      <td><span class="badge-shift ${getTeamBadgeClass(r.teamShift || "White Shift")}">${r.teamShift || "White Shift"}</span></td>
+      <td><span class="badge-shift ${getDayNightBadgeClass(r.shift)}">${r.shift}</span></td>
+      <td>${r.start1}%</td>
+      <td>${r.usage1}</td>
+      <td>${r.batAfter1 !== "" && r.batAfter1 != null ? `<span class="${getBatClass(r.batAfter1)}">${r.batAfter1}%</span>` : "-"}</td>
+      <td>${r.charge1}</td>
+      <td>${r.start2 !== "" ? r.start2 + "%" : "-"}</td>
+      <td>${r.usage2}</td>
+      <td>${r.otHour}</td>
+      <td class="${getBatClass(r.remain)}">${r.remain}%</td>
+      <td>${r.charge2}</td>
+      <td>${r.driver}</td>
+      <td style="color:var(--muted); font-size:11px;">${r.recordedAt}</td>
+      <td><button class="btn-del" onclick="deleteRecord('${r.truckNo}', ${r.id})">ลบ</button></td>
+    </tr>
+  `).join("");
+}
+
+function buildSheetFromList(titleName, list) {
+  const headerTitle = [[`Battery Capacity Forklift ${titleName}`]];
+  const subInfo = [[`วันที่ส่งออกรายงาน: ${document.getElementById("liveDate").innerText} ${document.getElementById("liveTime").innerText}`]];
+  const colHeaders = [[
+    "Forklift",
+    "Date",
+    "White / Yellow Shift",
+    "Shift (Day / Night)",
+    "Start Battery (%) [ช่วงที่ 1]",
+    "Usage Time [ช่วงที่ 1]",
+    "Battery Remaining After 07:30-11:30 (%)",
+    "Charging Time [ช่วงพัก]",
+    "Start Battery (%) [ช่วงที่ 2]",
+    "Usage Time [ช่วงที่ 2]",
+    "OT.Hour",
+    "Battery Remaining %",
+    "Charging Time [หลังเลิกงาน]",
+    "Driver",
+    "Recorded Timestamp"
+  ]];
+
+  const dataRows = list.map(r => [
+    r.truckNo || titleName,
+    r.date,
+    r.teamShift || "White Shift",
+    r.shift,
+    r.start1,
+    r.usage1,
+    r.batAfter1 !== "" && r.batAfter1 != null ? r.batAfter1 : "",
+    r.charge1,
+    r.start2 !== "" ? r.start2 : "",
+    r.usage2,
+    r.otHour,
+    r.remain,
+    r.charge2,
+    r.driver,
+    r.recordedAt
+  ]);
+
+  const aoa = [...headerTitle, ...subInfo, [], ...colHeaders, ...dataRows];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [
+    { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 24 }, { wch: 20 }, { wch: 28 }, { wch: 20 },
+    { wch: 24 }, { wch: 20 }, { wch: 14 }, { wch: 20 }, { wch: 24 },
+    { wch: 22 }, { wch: 20 }
+  ];
+  return ws;
+}
+
+function exportFilteredExcel() {
+  const wb = XLSX.utils.book_new();
+  const list = getFilteredRecords();
+  const sheetName = currentForklift === "ALL" ? "All_Filtered" : currentForklift;
+  const ws = buildSheetFromList(sheetName, list);
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  XLSX.writeFile(wb, `Battery_Forklift_${sheetName}_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.xlsx`);
+}
+
+function exportAllExcel() {
+  const wb = XLSX.utils.book_new();
+  FORKLIFTS.forEach(truckNo => {
+    const list = (recordsByTruck[truckNo] || []).map(r => ({ ...r, truckNo }));
+    const ws = buildSheetFromList(truckNo, list);
+    XLSX.utils.book_append_sheet(wb, ws, truckNo);
+  });
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  XLSX.writeFile(wb, `Battery_Capacity_Forklift_All_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.xlsx`);
+}
+
+// นำเข้าไฟล์ Excel ย้อนหลังกลับเข้ามาดูในระบบ
+function importFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: "array" });
+      let importedCount = 0;
+
+      wb.SheetNames.forEach(sheetName => {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
+        const headerIdx = rows.findIndex(r => r && r.includes("Date") && r.includes("Driver"));
+        if (headerIdx === -1) return;
+
+        const headers = rows[headerIdx];
+        const idxTruck = headers.indexOf("Forklift");
+        const idxDate = headers.indexOf("Date");
+        const idxTeam = headers.indexOf("White / Yellow Shift");
+        const idxShift = headers.findIndex(h => h && String(h).startsWith("Shift"));
+        const idxS1 = headers.findIndex(h => h && String(h).includes("[ช่วงที่ 1]") && String(h).includes("Start"));
+        const idxU1 = headers.findIndex(h => h && String(h).includes("Usage Time [ช่วงที่ 1]"));
+        const idxB1 = headers.findIndex(h => h && String(h).includes("07:30-11:30"));
+        const idxC1 = headers.findIndex(h => h && String(h).includes("Charging Time [ช่วงพัก]"));
+        const idxS2 = headers.findIndex(h => h && String(h).includes("[ช่วงที่ 2]") && String(h).includes("Start"));
+        const idxU2 = headers.findIndex(h => h && String(h).includes("Usage Time [ช่วงที่ 2]"));
+        const idxOt = headers.indexOf("OT.Hour");
+        const idxRem = headers.indexOf("Battery Remaining %");
+        const idxC2 = headers.findIndex(h => h && String(h).includes("Charging Time [หลังเลิกงาน]"));
+        const idxDrv = headers.indexOf("Driver");
+        const idxTs = headers.indexOf("Recorded Timestamp");
+
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || !r[idxDate]) continue;
+          const targetTruck = (idxTruck !== -1 && FORKLIFTS.includes(r[idxTruck]))
+            ? r[idxTruck]
+            : (FORKLIFTS.includes(sheetName) ? sheetName : "No.271");
+
+          recordsByTruck[targetTruck].push({
+            id: Date.now() + Math.random(),
+            truckNo: targetTruck,
+            date: String(r[idxDate]).slice(0, 10),
+            teamShift: idxTeam !== -1 && r[idxTeam] ? String(r[idxTeam]) : "White Shift",
+            shift: idxShift !== -1 && r[idxShift] ? String(r[idxShift]) : "Day",
+            start1: Number(r[idxS1] || 0),
+            usage1: idxU1 !== -1 ? String(r[idxU1] || "-") : "-",
+            batAfter1: idxB1 !== -1 && r[idxB1] !== "" && r[idxB1] != null ? Number(r[idxB1]) : "",
+            charge1: idxC1 !== -1 ? String(r[idxC1] || "-") : "-",
+            start2: idxS2 !== -1 && r[idxS2] !== "" && r[idxS2] != null ? Number(r[idxS2]) : "",
+            usage2: idxU2 !== -1 ? String(r[idxU2] || "-") : "-",
+            otHour: idxOt !== -1 ? String(r[idxOt] || "-") : "-",
+            remain: Number(r[idxRem] || 0),
+            charge2: idxC2 !== -1 ? String(r[idxC2] || "-") : "-",
+            driver: idxDrv !== -1 ? String(r[idxDrv] || "-") : "-",
+            recordedAt: idxTs !== -1 ? String(r[idxTs] || "-") : "-"
+          });
+          importedCount++;
+        }
+      });
+
+      saveStorage();
+      renderTable();
+      alert(`นำเข้าข้อมูลย้อนหลังสำเร็จ ${importedCount} รายการครับ`);
+    } catch (err) {
+      alert("ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์");
+    }
+    event.target.value = "";
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+renderTable();
+</script>
+</body>
+</html>
